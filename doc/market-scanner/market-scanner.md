@@ -77,7 +77,7 @@ Set it up as a **US decliners** screen:
 
 ## 5. Run the scan
 
-With TWS connected, right-click the scanner portfolio in the Portfolios panel and choose **AI Agent > market-scanner**. The *Run AI Agent* dialog opens with the skill and the portfolio set. It also tells you if the portfolio's account isn't an IB account or isn't connected.
+With TWS connected, right-click the scanner portfolio in the Portfolios panel and choose **AI Agent > market-scanner**. The *Run AI Agent* dialog opens with the skill and the portfolio set. It doesn't start the agent while the portfolio's account isn't an IB account or isn't connected, and says so in place of the command.
 
 Left to itself the skill goes looking for **10** names rated `Strong Buy` or `Buy`, sweeping **\$5 to \$100 in \$5 bands**. Since we want the *downside* instead, say so in plain language in **Instructions**:
 
