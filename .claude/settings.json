@@ -8,7 +8,11 @@
       "mcp__invmon-mcp__list_instruments",
       "mcp__invmon-mcp__get_price_history",
       "mcp__invmon-mcp__update_ratings",
-      "mcp__invmon-mcp__set_sentiment"
+      "mcp__invmon-mcp__set_sentiment",
+      "mcp__invmon-mcp__run_scanner",
+      "mcp__invmon-mcp__hide_instruments",
+      "mcp__invmon-mcp__unhide_instruments",
+      "mcp__invmon-mcp__archive_instruments"
     ]
   }
 }

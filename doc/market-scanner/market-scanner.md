@@ -30,6 +30,7 @@ Make a new portfolio group *just for scanning*. In the Portfolios panel, add a n
 ![Add a Portfolio Group](assets/010-add-portfolio-group.png)
 
 - **Enable MCP Server** — optional here. It's the local connection your AI assistant talks to, and starting the scan from InvMon (step 5) switches it on for you.
+- **MCP Server Port** — keep the port InvMon proposes. Each portfolio group's server needs a port of its own, so only your first group gets 55206, as above; if you already have one, say from the instrument-rating tutorial, this group gets the next free one, such as 55207. A scan started from InvMon is given its group's port.
 - **Simulation** — optional. Since the scan only records ratings and never trades, you don't need it; turn it on if you'd simply rather keep the whole group sandboxed.
 
 
@@ -68,7 +69,7 @@ Set it up as a **US decliners** screen:
 - **Stock type CORP**, plus a liquidity floor so you only get names you can actually trade — e.g. **Avg. Volume 2,000,000**. Leave **Price** empty (see the note below).
 - **Max Results 10** — matched to the *List Limit* from step 3.
 - **Replace Existing — on.** This is what makes the sweep self-cleaning: each new band's scan clears out the previous band's leftovers automatically, and the names already set aside survive.
-- **Don't run scanner – only save changes — on.** You're just *saving* the scan for the AI to use later, not filling the watchlist now.
+- **Don't run scanner - only save changes — on.** You're just *saving* the scan for the AI to use later, not filling the watchlist now.
 
 > **Pick the scan to match what you're hunting.** Ranking by the day's *losers* stacks the deck toward *Sell* ratings; if you were after Buys, you'd rank by *gainers* instead. Either way the AI still judges every stock on its own merits — the scan only decides which stocks it looks at.
 
@@ -89,20 +90,22 @@ Everything is set this way — how many names, which ratings count, and the pric
 
 Pick your agent — Claude Code, Codex CLI, Gemini CLI or Goose, installed and signed in — leave *Repeat* off, and click **OK**. A terminal window opens and the scan starts. You don't need a copy of this repository: InvMon ships the skills and sets the agent up.
 
+The first time an agent starts in InvMon's agent directory, it may ask whether you trust the folder. Confirm it (in Claude Code, **Yes, I trust this folder**; the preselected *No, exit* ends the run): the scan waits until you answer.
+
 It's a **one-shot** run: the AI sweeps band by band until it has your 5 names (or runs out of bands), cleans up, and stops. There's no need to repeat it — and running a second sweep in the same InvMon session works from a shrinking universe (see the note at the very end), so restart InvMon before a fresh run.
 
-**Starting the agent by hand.** You can also run the skill from a copy of this repository, as described in the [README](../../README.md#agent-set-up): start your agent in it and type, in Claude Code, `/market-scanner find 5 names rated Sell or Strong Sell`. The MCP server must then be on, at the port the agent's config expects, and with more than one portfolio in the group, name the portfolio too.
+**Starting the agent by hand.** You can also run the skill from a copy of this repository, as described in the [README](../../README.md#agent-set-up): start your agent in it and type, in Claude Code, `/market-scanner find 5 names rated Sell or Strong Sell`. The MCP server must then be on, at the port the agent's config expects (55206, unless you point it at your group's port as the README describes under *Changing the port*), and with more than one portfolio in the group, name the portfolio too.
 
 
 ## 6. What you see while it runs
 
 The watchlist churns as the scan runs: each band replaces the last one's leftovers, so it only ever holds about one batch, and the names already banked as matches are hidden from view. A watchlist that looks nearly empty mid-run is exactly right, not a sign anything's being lost.
 
-Mostly, though, you watch the AI think in the console — for each band it pulls the batch, sizes up the price action, and fans out a research agent per name before rating them:
+Mostly, though, you watch the AI think in the console — for each band it pulls the batch, sizes up the price action and researches each name before rating them. An agent that can run sub-agents may hand each name to one, as here; just as often it researches them one after the other:
 
 ![Rating a batch of decliners](assets/070-running-agents.png)
 
-When it finishes, it clears the last band's leftovers and un-hides everything it kept, so the watchlist ends up holding exactly your shortlist — each name carrying the AI's rating, a note, and a price target where it set one. It also prints a short summary: the names it picked with a one-line reason each, how many bands it swept, and — if it ran out of bands before reaching 5 — how far it got.
+When it finishes, it clears the last band's leftovers and un-hides everything it kept, so the watchlist ends up holding exactly your shortlist — each name carrying the AI's rating, a note, and a price target where it set one. The AI's values don't replace your own: each name's *Rating* still shows yours (*Neutral* for a new name), with a warning icon beside it. Hover over the icon to see the AI's rating and price target and to apply them; the instrument's *Targets & Rebalancing...* dialog shows them with the AI's note (*Analyst/MCP Rating*, *MCP Note*). It also prints a short summary: the names it picked with a one-line reason each, how many bands it swept, and — if it ran out of bands before reaching 5 — how far it got.
 
 
 ## 7. Troubleshooting
@@ -111,9 +114,9 @@ Most hiccups are a setup step that isn't quite right, and the scan usually tells
 
 | What you see | What it means | What to do |
 |---|---|---|
-| `run_scanner is not available.` | Your plan doesn't include the market scanner. | Upgrade to a paid plan. |
+| The agent finds no `run_scanner` tool, though InvMon's other tools are there. | Your plan doesn't include the market scanner, so InvMon doesn't offer the scanner tools. | Upgrade to a paid plan. |
 | `run_scanner requires 'Trigger Scanner' to be OFF…` | That option is on and would clobber each batch. | Turn it off in *MCP Server Options* (step 3). |
-| `run_scanner requires a saved watchlist scanner for this portfolio…` | The portfolio has no watchlist scanner yet. | Set one up with *Add from Market Scanner…* and save it with *Don't run scanner – only save changes* (step 4). |
+| `run_scanner requires a saved watchlist scanner for this portfolio…` | The portfolio has no watchlist scanner yet. | Set one up with *Add from Market Scanner…* and save it with *Don't run scanner - only save changes* (step 4). |
 | `Account is not connected; cannot run the scanner.` | TWS isn't running or isn't connected. | Start TWS and confirm the account connects. |
 | `The account's provider does not support market scanning.` | The portfolio isn't pointed at an IB account. | Point the group at your IB account. |
 | `A scanner run is already in progress for this portfolio.` | A scan (manual or from a previous call) is still running. | Wait for it to finish, then re-run. |
@@ -122,7 +125,7 @@ Most hiccups are a setup step that isn't quite right, and the scan usually tells
 | `This tool call is currently limited to the watchlist pool.` | The set-aside tools only touch watchlist names. | Expected — the scan only ever touches the watchlist. If you see it, something aimed the tools elsewhere. |
 | Bands come back empty that shouldn't | Either a price filter got baked into the saved scan, or those names were cleared earlier this session. | Remove the base price filter (step 4). For the second cause, see below. |
 
-**Why a second run in the same session finds less.** Once the scanner clears a name out during a run, InvMon keeps it out for the rest of the session so a later band won't waste time re-rating something already dropped. Within one run that's exactly what you want. Across two runs it means the second one is working from a thinner universe — so **restart InvMon before a fresh scan**, or bring individual names back via *Restore Hidden Instrument…* (in the Delete menu).
+**Why a second run in the same session finds less.** Once the scanner clears a name out during a run, InvMon keeps it out for the rest of the session so a later band won't waste time re-rating something already dropped. Within one run that's exactly what you want. Across two runs it means the second one is working from a thinner universe — so **restart InvMon before a fresh scan**. A cleared name is deleted, not hidden, so *Restore Hidden Instrument…* won't bring it back; to get an individual name back sooner, add it again with *Add Instrument…* (in the Create menu of the Candidates or Watchlist panel).
 
 <!-- Editorial note: possible extensions — a worked example run (bands swept vs. names rated vs. winners
      found, with timings), and guidance on choosing a band schedule for non-US or non-equity universes. -->

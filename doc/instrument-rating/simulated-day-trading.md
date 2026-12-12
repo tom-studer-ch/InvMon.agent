@@ -26,7 +26,13 @@ In the Portfolios panel, add a portfolio group for the agent to work in.
 
 - **Simulation** on. Every trade in this group is simulated, several settings below appear only for a simulation group, and it is why
   no order can reach your broker.
+- **Weighting Model** *S/M/L Relative*: the portfolio's weight in step 2 is then *Small*, *Medium* or *Large* rather than a
+  percentage.
 - **Enable MCP Server**, in *MCP Server Options*, is optional here: starting the agent from InvMon (step 5) switches it on.
+- **MCP Server Port**: keep the port InvMon proposes. Each portfolio group's server needs a port of its own, so only your first group
+  gets 55206, as above; a further group gets the next free one, such as 55207. An agent started from InvMon is given its group's port.
+
+The name and the *Target Exposure %* (50% above) are up to you.
 
 ## 2. Add the portfolio
 
@@ -56,7 +62,9 @@ quotes minutes old, and while an instrument's exchange is closed it doesn't rate
 
 - **Enable Rebalancing Orders** off: the simulation buys and sells whole positions and doesn't adjust open ones.
 - **Trade on Adjust Ratings** off: Buy/adjust is too weak a signal to open a position.
-- **Force Trade on Strong Ratings** off. With it on, a Strong Buy opens a position even when all 5 target positions are taken.
+- **Force Trade on Strong Ratings** off: a Strong Buy waits, like a Buy, for one of the 5 target positions to be free, and is picked
+  first when one is. With it on, a Strong Buy may open a sixth position, as far as the group's target exposure leaves room for it (the
+  account's *Max. Exp. Overshoot %* caps it).
 - **Enable Short Orders** off: long only.
 - **Move to Watchlist** on: a closed position moves to the watchlist instead of the candidates, so the simulation doesn't open it again.
 
@@ -93,6 +101,9 @@ These policies close positions on their own:
 - **Close on Neutral** and **Close on Counter-Rating** (both marked *MCP*): the agent closes a position by rating it Neutral, or with
   any sell rating, Sell/adjust included.
 - **Close on Price Target**: a position closes once it reaches the price target the agent submitted with its rating.
+- **Stop-Loss %** 14: a position closes once it has lost 14%.
+- **Trailing Stop %** 4 with **Trailing Activation %** 14: once a position is 14% in profit, it closes when the price falls 4% from
+  its best level. *Confirmation Trades* 3, the default, makes both stops wait for three trades in a row beyond the stop level.
 - **EOD Auto-Close** 20 minutes: what is still open is closed 20 minutes before the session ends. This setup trades within the day.
 
 The stop policies (*Trailing Stop*, *Stop-Loss* and their *Confirmation Trades*) and *EOD Auto-Close* act on live trade prices, so they
@@ -117,12 +128,12 @@ The portfolio's candidates come from an IB market scanner: *Add from Market Scan
 
 ![Market scanner: top gainers](assets/110-long-scanner.png)
 
-<!-- Screenshot to retake (optional): without the Shortable Shares filter. -->
-
 US *Listed/NASDAQ* corporate stocks by **Top %**, sorted descending (the day's top gainers; the arrow next to *Variable*), limited to
-liquid names (*Avg. Volume* at least 2,000,000) and to 10 results. **Replace Existing** makes the candidates rotate instead of piling up.
+liquid names that aren't penny stocks (*Price* from 5 and *Avg. Volume* at least 10,000,000, both in dollars) and to 10 results.
+Without these floors, the day's top gainers are mostly microcaps that doubled on thin trading. Leave the other filters empty.
+**Replace Existing** makes the candidates rotate instead of piling up.
 
-**Don't run scanner – only save changes** saves the configuration without running it. The MCP server runs it whenever the agent lists
+**Don't run scanner - only save changes** saves the configuration without running it. The MCP server runs it whenever the agent lists
 the instruments (*Trigger Scanner*).
 
 ## 5. Run the agent
@@ -138,18 +149,25 @@ Agent* dialog opens with the skill set up for a repeated run:
 The line below *Skill* shows the rating horizon the agent rates for. Click **OK**: a terminal window opens, and Claude Code starts the
 run and repeats it every hour as long as the window stays open.
 
+The first time Claude Code starts in InvMon's agent directory, it asks whether you trust the folder. Choose **Yes, I trust this
+folder**: the preselected *No, exit* ends the run, and until you answer, the run doesn't start.
+
 Every hour, the agent lists the positions and candidates (the scanner refreshes the candidates first), checks the price history and
 the news of each, and submits a rating with a note, and often a price target, for each. With *Auto-Apply* on, the ratings take effect at
 once: a Buy or Strong Buy on a candidate opens a position if one of the 5 is free, and a Neutral or a sell rating closes one through
 the close policies. After the close, the agent says there's nothing left to rate and ends the repetition.
 
 Each instrument's note says what the agent based its rating on, so you can follow the agent's reasoning in InvMon after the terminal is
-closed. The run and every change it made are listed in the Action Log. To stop a run before the close, choose *Stop Run...* on its
+closed. The ratings show as the instruments' *Rating* in the Positions and Candidates panels. The instrument's *Targets & Rebalancing...*
+dialog shows the agent's values together: *Analyst/MCP Rating*, *MCP Note* and *Analyst/MCP Price Target*. A candidate that becomes a
+position starts out *Neutral*: InvMon resets the rating when it opens a position, and the agent's rating stays in *Analyst/MCP Rating*
+until the agent rates the position again. The run and every change it made are listed in the Action Log. To stop a run before the close, choose *Stop Run...* on its
 entry there.
 
 **Starting the agent by hand.** You can also run the skill from a copy of this repository, as described in the
 [README](../../README.md#agent-set-up): start Claude Code in it and type `/loop 1h /instrument-rating repeating every 1h`. The MCP server
-must then be on, at the port the agent's config expects.
+must then be on, at the port the agent's config expects: 55206, unless you point it at your group's port as the README describes under
+*Changing the port*.
 
 ## Variation: long and short
 
