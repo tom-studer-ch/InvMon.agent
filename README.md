@@ -1,6 +1,6 @@
 # InvMon Agent Skills
 
-> **Disclaimer:** The skills and tutorials in this repository are provided only as an example. They must not be used for real investment decisions — the ratings, price targets and sentiment readings the skills produce are not investment advice.
+> **Disclaimer:** The skills and tutorials in this repository are examples. The ratings, price targets and sentiment readings the skills produce are not investment advice: they are research input, and every investment decision stays with you.
 
 Skills that let an AI agent research instruments and markets on the web and report ratings, price targets and sentiment back to InvMon through its built-in MCP server.
 

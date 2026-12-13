@@ -2,7 +2,7 @@
 
 *A worked example of the `market-scanner` skill.*
 
-> **Disclaimer:** This tutorial and the `market-scanner` skill it describes are provided only as an example. They must not be used for real investment decisions — the ratings and price targets the skill produces are not investment advice.
+> **Disclaimer:** This tutorial and the `market-scanner` skill it describes are examples. The ratings and price targets the skill produces are not investment advice: they are research input, and every investment decision stays with you.
 
 Here's one way to put InvMon's market scanner to work: point your AI assistant at a whole market, let it scan and rate stocks for you, and hand you back a short list of the names that match the rating you were after.
 

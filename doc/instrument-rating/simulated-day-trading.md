@@ -1,7 +1,7 @@
 # Simulated Day Trading with `instrument-rating`
 
-> **Disclaimer:** This tutorial and the `instrument-rating` skill are provided only as an example. They must not be used for real
-> investment decisions: the ratings and price targets the skill produces are not investment advice.
+> **Disclaimer:** This tutorial and the `instrument-rating` skill are examples. The ratings and price targets the skill produces are not
+> investment advice: they are research input, and every investment decision stays with you.
 
 This tutorial sets up one possible scenario: an AI agent rates the instruments of a portfolio every hour during the trading day, and
 InvMon trades on those ratings in a **simulation**. The agent rates, InvMon turns the ratings into delta orders, and the simulation
